@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b092e9889c716a845b728acf0e63522b, type: 3}
+  m_Name: HolyEffect
+  m_EditorClassIdentifier: Assembly-CSharp::Assets.Scripts.EffectShareData_SO
+  isDisplayOnItemName: 1
+  displayName: Holy
+  displayColor: {r: 0, g: 0, b: 0, a: 0}
+  GetColorFromDamageType: 1
+  typeData: {fileID: 11400000, guid: cdc6ab5b99fc93348b957a0d3f48e2a1, type: 2}
