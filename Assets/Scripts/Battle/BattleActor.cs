@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
 using static Assets.Scripts.Equipment;
-using static UnityEngine.Rendering.GPUSort;
+
 
 namespace Assets.Scripts
 {
@@ -17,6 +17,8 @@ namespace Assets.Scripts
 
         public GameObject EquipmentUIWindow_Prefab;
 
+        public UnityEngine.Events.UnityEvent ItemChanged = new UnityEngine.Events.UnityEvent();
+
         public int GetArmorSum()
         {
             int armor =0;
@@ -27,34 +29,34 @@ namespace Assets.Scripts
 
             return armor;
         }
-        public List<DamageData> GetAllBaseDamage(BattleEventArgs args)
-        {
-            List<DamageData> baseDamages = new List<DamageData>();
+        //public List<DamageData> GetAllBaseDamage(BattleEventArgs args)
+        //{
+        //    List<DamageData> baseDamages = new List<DamageData>();
 
-            foreach (Equipment equip in equipments)
-            {
-                baseDamages.AddRange(equip.GetDamageWithPersonalEffects(new EquipmentEventArgs(equip, this, args.battleData)));
-            }
+        //    foreach (Equipment equip in equipments)
+        //    {
+        //        baseDamages.AddRange(equip.GetDamageWithPersonalEffects(new EquipmentEventArgs(equip, this, args.battleData)));
+        //    }
 
             
-            return baseDamages;
-        }
+        //    return baseDamages;
+        //}
 
-        public void ApplyImutitiesToDamages(List<DamageData> enemyDamages, BattleEventArgs battleArgs)
-        {
-            foreach (Equipment e in equipments)
-            {
-                e.ApplyImunities(enemyDamages, battleArgs);
-            }
-        }
+        //public void ApplyImutitiesToDamages(List<DamageData> enemyDamages, BattleEventArgs battleArgs)
+        //{
+        //    foreach (Equipment e in equipments)
+        //    {
+        //        e.ApplyImunities(enemyDamages, battleArgs);
+        //    }
+        //}
 
-        public void ApplyWeaknessesToDamages(List<DamageData> enemyDamages, BattleEventArgs battleArgs)
-        {
-            foreach(Equipment e in equipments)
-            {
-                e.ApplyWeakness(enemyDamages, battleArgs);
-            }
-        }
+        //public void ApplyWeaknessesToDamages(List<DamageData> enemyDamages, BattleEventArgs battleArgs)
+        //{
+        //    foreach(Equipment e in equipments)
+        //    {
+        //        e.ApplyWeakness(enemyDamages, battleArgs);
+        //    }
+        //}
 
         private void Start()
         {
@@ -70,6 +72,19 @@ namespace Assets.Scripts
             {
                 equipments.Add(equip);
                 equip.OnEquip(new EquipmentEventArgs(equip, this, null));
+
+                ItemChanged.Invoke();
+            }
+        }
+
+        public void AddEquipmentUnique(Equipment equip)
+        {
+            if (CanEquip(equip) && !equipments.Contains(equip))
+            {
+                equipments.Add(equip);
+                equip.OnEquip(new EquipmentEventArgs(equip, this, null));
+
+                ItemChanged.Invoke();
             }
         }
 
@@ -79,6 +94,8 @@ namespace Assets.Scripts
             {
                 equipments.Remove(equip);
                 equip.OnUnequip(new EquipmentEventArgs(equip, this, null));
+
+                ItemChanged.Invoke();
             }
         }
 

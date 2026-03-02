@@ -1,4 +1,6 @@
-﻿using System.Collections;
+﻿using Assets.Scripts.ItemEventArgs;
+using Assets.Scripts.ItemHeap;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Assets.Scripts
@@ -6,16 +8,27 @@ namespace Assets.Scripts
     public class DamageCreationEffect : EquipmentEffect
     {
 
-        public int baseDamage;
+        public float baseDamage;
 
         public DamageTypeData damageType;
 
-        
-
-        public override bool OnGetBaseDamage(EquipmentEventArgs args, out DamageData[] datas)
+        protected override void On_ItemCollection(ItemSelfArgsData args)
         {
-            datas = new DamageData[1] { new DamageData(baseDamage, damageType) { source = args.owner, equipmentSource = args.equipmnet } };
-            return true;
+            args.AddChanger(new DamageChanger(this, baseDamage, DamageChanger.ChangeType.Add), damageType,
+                DamageArgsData.ChangerLayerType.item, true);
+        }
+
+        public override int GetFullCost()
+        {
+            if(tierData != null) 
+                return tierData.cost;
+            else
+                return base.GetFullCost();
+        }
+
+        public override void SetBaseStats(TierValuesCalculator.TierValuesData tierData)
+        {
+            baseDamage = tierData.value;
         }
     }
 }

@@ -44,18 +44,18 @@ Material:
     - _BorderWidth: 0.387
     - _EnableExternalAlpha: 0
     - _FillAmount: 0.856
-    - _FillAngle: 73
+    - _FillAngle: 250
     - _GridResolution: 32
     - _GridSize: 13.8
     - _OutlineWidth: 0.001
     - _PixelSize: 32
     - _Radius: 0.5
     - _Smoothness: 0.0285
-    - _StartAngle: 90
+    - _StartAngle: 0
     - _ZWrite: 0
     m_Colors:
     - _BackgroundColor: {r: 1, g: 1, b: 1, a: 0}
-    - _BaseColor: {r: 0.764151, g: 0.764151, b: 0.764151, a: 1}
+    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _BorderColor: {r: 0.9245283, g: 0, b: 0, a: 1}
     - _Center: {r: 0.5, g: 0.5, b: 0, a: 0}
     - _Color: {r: 1, g: 1, b: 1, a: 1}

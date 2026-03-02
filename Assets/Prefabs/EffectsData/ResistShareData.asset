@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b092e9889c716a845b728acf0e63522b, type: 3}
+  m_Name: ResistShareData
+  m_EditorClassIdentifier: Assembly-CSharp::Assets.Scripts.EffectShareData_SO
+  isDisplayOnItemName: 0
+  displayName: Holy
+  displayColor: {r: 1, g: 1, b: 1, a: 1}
+  GetColorFromDamageType: 0
+  typeData: {fileID: 0}
+  ownershipData_SO: {fileID: 11400000, guid: 7770c44d925ef3e4e9d9290e45ca21d4, type: 2}

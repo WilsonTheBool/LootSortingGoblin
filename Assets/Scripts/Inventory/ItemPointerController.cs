@@ -1,6 +1,10 @@
-﻿using System.Collections;
+﻿
+using System.Collections.Generic;
+using System.Runtime.InteropServices.WindowsRuntime;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using static UnityEditor.Progress;
+using static UnityEngine.GraphicsBuffer;
 
 namespace Assets.Scripts.Inventory
 {
@@ -51,15 +55,50 @@ namespace Assets.Scripts.Inventory
 
         private void Click_End(InputAction.CallbackContext obj)
         {
-            if (slotSelectionController != null && slotSelectionController.selected != null)
+            if (slotSelectionController != null && slotSelectionController.selected != null && item != null)
             {
-                var strategy = slotSelectionController.selected.GetPointerStategy_OnPutDown(this);
+                var strategy = GetPointerStategy_OnPutDown();
 
                 TryPutDown(strategy);
             }
             else
             {
                 TryPutDown(PointerPutDownStartegy.Cancel);
+            }
+        }
+
+        private PointerPutDownStartegy GetPointerStategy_OnPutDown()
+        {
+
+
+            if(slotSelectionController.selected.CanShareSlots() && item.IsShareItem)
+            {
+                var targets = GetCurentSelectedSLots(item);
+
+                PointerPutDownStartegy strat = PointerPutDownStartegy.Transfer;
+
+                foreach(var target in targets)
+                {
+                    var res = target.GetPointerStategy_OnPutDown(this);
+
+                    if(res == PointerPutDownStartegy.Cancel)
+                    {
+                        strat = PointerPutDownStartegy.Cancel;
+                        break;
+                    }
+
+                    if(res == PointerPutDownStartegy.Swap)
+                    {
+                        strat = PointerPutDownStartegy.Swap;
+                        break;
+                    }
+                }
+
+                return strat;
+            }
+            else
+            {
+                return slotSelectionController.selected.GetPointerStategy_OnPutDown(this);
             }
         }
 
@@ -80,10 +119,9 @@ namespace Assets.Scripts.Inventory
                 {
                     if (slotSelectionController.selected.CanQuickTransfer(this))
                     {
-                        var slot = slotSelectionController.selected.FindQuickTransferSlot();
+                        var slot = slotSelectionController.selected;
 
-                        if(slot != null)
-                            FastTransfer(slot);
+                        FastTransfer(slot);
                     }
                     
                 }
@@ -143,39 +181,78 @@ namespace Assets.Scripts.Inventory
             equipmentWindow.ShowUnavailableSlots(null);
         }
 
-        private void FastTransfer(ItemSlotBase slot)
+        private List<ItemSlotBase> GetCurentSourceSLots(Equipment sourceItem)
         {
-            if (slot.Equipment != null)
+
+
+            if (source.CanShareSlots() && ((sourceItem != null && sourceItem.IsShareItem) ||
+                (slotSelectionController.selected.Equipment != null && slotSelectionController.selected.Equipment.IsShareItem)))
             {
-                //Swap
-                var newOwner = slot;
-                source = slotSelectionController.selected;
-                item = source.Equipment;
+                var list = GetAllSlotsOfType(sourceItem.placementType, 2);
 
-                Equipment equipment = newOwner.Equipment;
+                List<ItemSlotBase> result = new List<ItemSlotBase>(list);
 
-                source.OnTransfer(true, item);
-                newOwner.OnTransfer(true, equipment);
-
-                newOwner.OnTransfer(false, item);
-                source.OnTransfer(false, equipment);
-
-
-                item = null;
-
-                source = null;
+                return result;
             }
             else
             {
-                //Transfer
-                var newOwner = slot;
-                source = slotSelectionController.selected;
-                item = source.Equipment;
-                source.OnTransfer(true, item);
-                newOwner.OnTransfer(false, item);
+                return new List<ItemSlotBase>() { source };
+            }
+        }
+
+        private List<ItemSlotBase> GetCurentSelectedSLots(Equipment Item)
+        {
+
+
+            if (slotSelectionController.selected.CanShareSlots() 
+                && 
+                (Item != null && Item.IsShareItem))
+            {
+
+
+                var list = GetAllSlotsOfType(Item.placementType,  2);
+
+                List<ItemSlotBase> result = new List<ItemSlotBase>(list);
+
+                return result;
+            }
+
+            if (slotSelectionController.selected.CanShareSlots() &&        
+                (slotSelectionController.selected.Equipment != null && slotSelectionController.selected.Equipment.IsShareItem))
+            {
+
+
+                var list = GetAllSlotsOfType(slotSelectionController.selected.Equipment.placementType, 2);
+
+                List<ItemSlotBase> result = new List<ItemSlotBase>(list);
+
+                return result;
+            }
+
+
+            
+                return new List<ItemSlotBase>() { slotSelectionController.selected };
+           
+        }
+
+        private void FastTransfer(ItemSlotBase slot)
+        {
+            var target = slot.FindQuickTransferSlot();
+
+            if (target != null && slot.Equipment != null)
+            {
+                item = slot.Equipment;
+                source = slot;
+                var savedSelected = slotSelectionController.selected;
+                slotSelectionController.selected = target;
+
+                var strategy = GetPointerStategy_OnPutDown();
+
+                TryPutDown(strategy);
+
+                slotSelectionController.selected = savedSelected;
 
                 item = null;
-
                 source = null;
             }
 
@@ -186,10 +263,19 @@ namespace Assets.Scripts.Inventory
             pointerObject.SetIcon(null);
             source.SetUITransparent(false);
 
-            var newOwner = slotSelectionController.selected;
+            List<ItemSlotBase> sourceSlolts = GetCurentSourceSLots(item);
+            List<ItemSlotBase> targetSlots = GetCurentSelectedSLots(item);
 
-            source.OnTransfer(true, item);
-            newOwner.OnTransfer(false, item);
+            Equipment srceEquipment = item;
+            foreach (var src in sourceSlolts)
+            {
+                src.RemoveEquipment(item);
+            }
+
+            foreach (var target in targetSlots)
+            {
+               target.AddEquipment(item);
+            }
 
             item = null;
             
@@ -199,20 +285,88 @@ namespace Assets.Scripts.Inventory
             equipmentWindow.ShowUnavailableSlots(null);
         }
 
+        
+
         private void OnTrySwap()
         {
             pointerObject.SetIcon(null);
             source.SetUITransparent(false);
 
-            var newOwner = slotSelectionController.selected;
+            List<ItemSlotBase> sourceSlolts = GetCurentSourceSLots(item);
+            List<ItemSlotBase> targetSlots = GetCurentSelectedSLots(item);
 
-            Equipment equipment = newOwner.Equipment;
+            List<Equipment> sourceEquipments = new();
+            List<Equipment> targetEquipments = new();
 
-            source.OnTransfer(true, item);
-            newOwner.OnTransfer(true, equipment);
+            foreach(var src in sourceSlolts)
+            {
+                if (src.Equipment != null && !sourceEquipments.Contains(src.Equipment))
+                    sourceEquipments.Add(src.Equipment);
+                
+            }
+            foreach (var target in targetSlots )
+            {
+                if (target.Equipment != null && !targetEquipments.Contains(target.Equipment))
+                    targetEquipments.Add(target.Equipment);
 
-            newOwner.OnTransfer(false, item);
-            source.OnTransfer(false, equipment);
+            }
+
+
+            foreach (var src in sourceSlolts)
+            {
+                if (src.Equipment != null)
+                    Debug.Log("Source Removing " + src.Equipment);
+                src.RemoveEquipment(src.Equipment);
+
+            }
+
+            Debug.Log("Target Count " + targetSlots.Count);
+            foreach (var target in targetSlots)
+            {
+
+                if(target.Equipment != null)
+                    Debug.Log("Target Removing " + target.Equipment);
+
+                target.RemoveEquipment(target.Equipment);
+
+            }
+
+
+            foreach (var src in sourceSlolts)
+            {
+                foreach(var eqip in targetEquipments)
+                {
+                  
+                        src.AddEquipment(eqip);
+                }
+
+            }
+
+            if(sourceEquipments.Count == 1 && sourceEquipments[0].IsShareItem)
+            {
+                foreach(var target in targetSlots)
+                {
+                    foreach (var eqip in sourceEquipments)
+                    {
+                        target.AddEquipment(eqip);
+                    }
+                }
+
+                
+            }
+            else
+            {
+                var target = targetSlots[0];
+
+                foreach (var eqip in sourceEquipments)
+                {
+
+                    target.AddEquipment(eqip);
+                }
+            }
+
+               
+
 
             item = null;
 
@@ -221,6 +375,51 @@ namespace Assets.Scripts.Inventory
 
             equipmentWindow.ShowUnavailableSlots(null);
         }
+
+       
+
+        private ActorEquipmentSlot[] GetAllSlotsOfType(Equipment.EquipmentPlacementType type ,int arrayMaxSize = 99)
+        {
+            List<ActorEquipmentSlot> slots = new List<ActorEquipmentSlot> ();
+
+            foreach(var slot in slotSelectionController.selectables)
+            {
+                ActorEquipmentSlot actorSlot = slot as ActorEquipmentSlot;
+                if (actorSlot != null && actorSlot.HasPlacement(type))
+                {
+                    slots.Add(actorSlot);
+
+                    if(slots.Count >= arrayMaxSize)
+                    {
+                        return slots.ToArray();
+                    }
+                }
+            }
+
+            return slots.ToArray();
+        }
+
+        private ActorEquipmentSlot[] GetAllSlotsOfTypes(Equipment.EquipmentPlacementType type1, Equipment.EquipmentPlacementType type2, int arrayMaxSize = 99)
+        {
+            List<ActorEquipmentSlot> slots = new List<ActorEquipmentSlot>();
+
+            foreach (var slot in slotSelectionController.selectables)
+            {
+                ActorEquipmentSlot actorSlot = slot as ActorEquipmentSlot;
+                if (actorSlot != null && actorSlot.HasPlacement(type1) || actorSlot.HasPlacement(type2))
+                {
+                    slots.Add(actorSlot);
+
+                    if (slots.Count >= arrayMaxSize)
+                    {
+                        return slots.ToArray();
+                    }
+                }
+            }
+
+            return slots.ToArray();
+        }
+        
 
         public void TryPutDown(PointerPutDownStartegy startegy)
         {
@@ -234,11 +433,14 @@ namespace Assets.Scripts.Inventory
                     }
                 case PointerPutDownStartegy.Transfer:
                     {
+
                         OnTryTransfer();
+                            
                         return;
                     }
                 case PointerPutDownStartegy.Swap:
                     {
+
                         OnTrySwap();
                         return;
                     }

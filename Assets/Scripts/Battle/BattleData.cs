@@ -45,58 +45,58 @@ namespace Assets.Scripts
         }
         public void CalculatePower()
         {
-            //Calculate damage from all weapons 
-            allyDamages.Clear();
-            enemyDamages.Clear();
+            ////Calculate damage from all weapons 
+            //allyDamages.Clear();
+            //enemyDamages.Clear();
 
-            //Ally Damage Calc.................
-            foreach (var actor in allyActors)
-            {
-                allyDamages.AddRange(actor.GetAllBaseDamage(BattleEventArgs));
-            }
+            ////Ally Damage Calc.................
+            //foreach (var actor in allyActors)
+            //{
+            //    //allyDamages.AddRange(actor.GetAllBaseDamage(BattleEventArgs));
+            //}
             
-            foreach(var actor in enemyActors)
-            {
-                actor.ApplyWeaknessesToDamages(allyDamages, BattleEventArgs);
-            }
+            //foreach(var actor in enemyActors)
+            //{
+            //    //actor.ApplyWeaknessesToDamages(allyDamages, BattleEventArgs);
+            //}
 
-            foreach (var actor in enemyActors)
-            {
-                actor.ApplyImutitiesToDamages(allyDamages, BattleEventArgs);
-            }
-            //...................................
-
-
-            //Enemy Damage Calc.................
-            foreach (var actor in enemyActors)
-            {
-                enemyDamages.AddRange(actor.GetAllBaseDamage(BattleEventArgs));
-            }
-
-            foreach (var actor in allyActors)
-            {
-                actor.ApplyWeaknessesToDamages(enemyDamages, BattleEventArgs);
-            }
-
-            foreach (var actor in allyActors)
-            {
-                actor.ApplyImutitiesToDamages(enemyDamages, BattleEventArgs);
-            }
-            //...................................
+            //foreach (var actor in enemyActors)
+            //{
+            //    //actor.ApplyImutitiesToDamages(allyDamages, BattleEventArgs);
+            //}
+            ////...................................
 
 
-            //Calculate all armor from all armor
-            allyArmorSum = 0;
-            foreach (var actor in allyActors)
-            {
-                allyArmorSum += actor.GetArmorSum();
-            }
+            ////Enemy Damage Calc.................
+            //foreach (var actor in enemyActors)
+            //{
+            //    enemyDamages.AddRange(actor.GetAllBaseDamage(BattleEventArgs));
+            //}
 
-            enemyArmorSum = 0;
-            foreach (var actor in enemyActors)
-            {
-                enemyArmorSum += actor.GetArmorSum();
-            }
+            //foreach (var actor in allyActors)
+            //{
+            //    actor.ApplyWeaknessesToDamages(enemyDamages, BattleEventArgs);
+            //}
+
+            //foreach (var actor in allyActors)
+            //{
+            //    actor.ApplyImutitiesToDamages(enemyDamages, BattleEventArgs);
+            //}
+            ////...................................
+
+
+            ////Calculate all armor from all armor
+            //allyArmorSum = 0;
+            //foreach (var actor in allyActors)
+            //{
+            //    allyArmorSum += actor.GetArmorSum();
+            //}
+
+            //enemyArmorSum = 0;
+            //foreach (var actor in enemyActors)
+            //{
+            //    enemyArmorSum += actor.GetArmorSum();
+            //}
         }
     }
 }

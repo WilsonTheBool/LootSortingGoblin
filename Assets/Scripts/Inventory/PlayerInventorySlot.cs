@@ -17,25 +17,26 @@ namespace Assets.Scripts.Inventory
 
         public bool CanEquip;
 
-        public override void OnTransfer(bool isFrom, Equipment equipment)
-        {
-            if (!isFrom)
-            {
-                playerInventoryWindow.AddToInventory(equipment);
-            }
-            else
-            {
-                playerInventoryWindow.RemoveFromInventory(this);
-            }
+        //public override void OnTransfer(bool isFrom, Equipment equipment)
+        //{
+        //    if (!isFrom)
+        //    {
+        //        playerInventoryWindow.AddToInventory(equipment);
+        //    }
+        //    else
+        //    {
+        //        playerInventoryWindow.RemoveFromInventory(this);
+        //    }
                 
-        }
+        //}
+
         public override bool CanQuickTransfer(ItemPointerController controller)
         {
             if (!CanEquip) return false;
 
             foreach(var slot in actorEquipmentWindow.slots)
             {
-                if(slot != null && slot.placementType == Equipment.placementType)
+                if(slot != null && slot.HasPlacement(Equipment.placementType))
                 {
                     return true;
                 }
@@ -48,7 +49,7 @@ namespace Assets.Scripts.Inventory
         {
             foreach (var slot in actorEquipmentWindow.slots)
             {
-                if (slot != null && slot.placementType == Equipment.placementType)
+                if (slot != null && slot.HasPlacement(Equipment.placementType))
                 {
                     return slot;
                 }
@@ -104,13 +105,15 @@ namespace Assets.Scripts.Inventory
 
         public override void AddEquipment(Equipment equipment)
         {
-            CanEquip = actorEquipmentWindow.actor.CanUseType(equipment);
-            base.AddEquipment(equipment);
+            playerInventoryWindow.AddToInventory(equipment);
+
+            //base.AddEquipment(equipment);
         }
 
         public override void RemoveEquipment(Equipment equipment)
         {
-            base.RemoveEquipment(equipment);
+            
+            StartCoroutine(ScheduleDeletion());
         }
 
         protected override void OnDeselect()
@@ -128,8 +131,16 @@ namespace Assets.Scripts.Inventory
             {
                 CanEquip = actorEquipmentWindow.actor.CanUseType(equipment);
             }
+
             SetUIUnavailableRed(false);
             UpdateUI();
+        }
+
+        private IEnumerator ScheduleDeletion()
+        {
+            yield return new WaitForEndOfFrame();
+
+            playerInventoryWindow.RemoveFromInventory(this);
         }
     }
 }

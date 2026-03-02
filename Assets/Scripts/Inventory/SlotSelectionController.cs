@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using Assets.Scripts.UI;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -15,9 +16,14 @@ namespace Assets.Scripts.Inventory
 
         public static UnityEvent<ItemSlotBase> SelectedChanged = new UnityEvent<ItemSlotBase>();
 
+        public ItemInfoObject itemInfoObject;
+
+      
+
         private void Awake()
         {
             instance = this;
+            itemInfoObject.gameObject.SetActive(false);
         }
 
         private void OnSelect(ItemSlotBase slot)
@@ -27,6 +33,19 @@ namespace Assets.Scripts.Inventory
             selected = slot;
 
             SelectedChanged.Invoke(selected);
+
+            if (slot.Equipment != null)
+            {
+                itemInfoObject.gameObject.SetActive(true);
+                itemInfoObject.Clear();
+                itemInfoObject.SetUp(new ItemEventArgs.ItemSelfArgsData(slot.Equipment), null);
+                itemInfoObject.UpdateUI(new ItemEventArgs.ItemSelfArgsData(slot.Equipment), null);
+            }
+            else
+            {
+                itemInfoObject.gameObject.SetActive(false);
+            }
+                
         }
 
         private void OnDeSelect(ItemSlotBase slot)
@@ -36,6 +55,8 @@ namespace Assets.Scripts.Inventory
             selected = null;
 
             SelectedChanged.Invoke(selected);
+
+            itemInfoObject.gameObject.SetActive(false);
         }
 
 

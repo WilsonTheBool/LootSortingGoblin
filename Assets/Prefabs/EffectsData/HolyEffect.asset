@@ -17,3 +17,4 @@ MonoBehaviour:
   displayColor: {r: 0, g: 0, b: 0, a: 0}
   GetColorFromDamageType: 1
   typeData: {fileID: 11400000, guid: cdc6ab5b99fc93348b957a0d3f48e2a1, type: 2}
+  ownershipData_SO: {fileID: 11400000, guid: a0424b9919a1e434291ad7e76da686c6, type: 2}

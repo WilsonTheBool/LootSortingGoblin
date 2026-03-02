@@ -56,11 +56,10 @@ namespace Assets.Scripts.Inventory
             }
         }
 
-        public virtual void OnTransfer(bool isFrom, Equipment equipment)
+       public virtual bool CanShareSlots()
         {
-            
+            return false;
         }
-
         public virtual void OnPickUp()
         {
             SetUITransparent(true);

@@ -57,7 +57,7 @@ namespace Assets.Scripts.Inventory
             {
                 foreach (var slot in slots)
                 {
-                    slot.SetUIUnavailableRed(slot.placementType != equipment.placementType);
+                    slot.SetUIUnavailableRed(!slot.HasPlacement(equipment.placementType));
                 }
             }
         }
@@ -66,7 +66,7 @@ namespace Assets.Scripts.Inventory
         {
             foreach (var slot in slots)
             {
-                if(slot.placementType == placement)
+                if(slot.HasPlacement(placement))
                 {
                     return slot;
                 }

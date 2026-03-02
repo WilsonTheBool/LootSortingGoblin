@@ -19,6 +19,17 @@ namespace Assets.Scripts.Battle.BattleWheel
         public BattleWheelSection enemyDefence_prefab;
         public BattleWheelSection enemySurvival_prefab;
 
+
+        public GameObject iconPrefab_attack;
+        public GameObject iconPrefab_defence;
+        public GameObject iconPrefab_survival;
+
+        public GameObject icon_attack;
+        public GameObject icon_defence;
+        public GameObject icon_survival;
+
+        public float IconDistanceFromCenter = 1f;
+
         public void CreateWheel(float allyAttack, float allyDefence, float allySurvival, float enemyAttack, float enemyDefence, float enemySurvival)
         {
             if(sections == null)
@@ -28,6 +39,7 @@ namespace Assets.Scripts.Battle.BattleWheel
             }
             else
             {
+                
                 foreach(WheelSectionDatas section in sections)
                 {
                     if(section.section != null)
@@ -43,6 +55,138 @@ namespace Assets.Scripts.Battle.BattleWheel
             SetSectionAngles();
             UpdateSectionUI();
 
+
+        }
+
+        float minDegreesToMonopolizeIson = 60f;
+        float minRationTOMonopolizeIcon = 2f;
+
+        public void UpdateIcons()
+        {
+            UpdateIcons(BattleWheelSection.SectionType.Attack);
+            UpdateIcons(BattleWheelSection.SectionType.Defence);
+            UpdateIcons(BattleWheelSection.SectionType.Survive);
+        }
+
+        private void UpdateIcons(BattleWheelSection.SectionType sectionType)
+        {
+            WheelSectionDatas allyData = null;
+            WheelSectionDatas enemyData = null;
+
+            foreach(WheelSectionDatas sectionData in sections)
+            {
+                if (sectionData.section != null && sectionData.section.sectionType == sectionType)
+                {
+                    if (sectionData.section.isPositive)
+                    {
+                        allyData = sectionData;
+                    }
+                    else
+                    {
+                        enemyData = sectionData;
+                    }
+                }
+            }
+
+            if (allyData == null && enemyData == null)
+            {
+                return;
+            }
+
+            if (allyData == null && enemyData != null)
+            {
+                if (enemyData.fillAngle <= 0) return;
+
+                //Solo enemy;
+                float angle = enemyData.startAngle + enemyData.fillAngle / 2;
+                Vector3 pos = GetPositionAtAngle(angle, IconDistanceFromCenter);
+                SetIcon(pos, angle, sectionType);
+                return;
+            }
+
+            if (allyData != null && enemyData == null)
+            {
+                if (allyData.fillAngle <= 0) return;
+
+                //Solo ally;
+                float angle = allyData.startAngle + allyData.fillAngle / 2;
+                Vector3 pos = GetPositionAtAngle(angle, IconDistanceFromCenter);
+                SetIcon(pos, angle, sectionType);
+                return;
+            }
+
+
+            if (allyData.fillAngle / enemyData.fillAngle >= minRationTOMonopolizeIcon)
+            {
+                if(allyData.fillAngle >= minDegreesToMonopolizeIson)
+                {
+                    //Solo ally;
+                    float angle = allyData.startAngle + allyData.fillAngle / 2;
+                    Vector3 pos = GetPositionAtAngle(angle, IconDistanceFromCenter);
+                    SetIcon(pos, angle, sectionType);
+                    return;
+                }
+            }
+
+            if (enemyData.fillAngle / allyData.fillAngle >= minRationTOMonopolizeIcon)
+            {
+                if (enemyData.fillAngle >= minDegreesToMonopolizeIson)
+                {
+                    //Solo enemy;
+                    float angle = enemyData.startAngle + enemyData.fillAngle / 2;
+                    Vector3 pos = GetPositionAtAngle(angle, IconDistanceFromCenter);
+                    SetIcon(pos, angle, sectionType);
+                    return;
+                }
+            }
+
+            //Both;
+            float angleBoth = allyData.startAngle + (allyData.fillAngle + enemyData.fillAngle) / 2;
+            Vector3 posBoth = GetPositionAtAngle(angleBoth, IconDistanceFromCenter);
+            SetIcon(posBoth, angleBoth, sectionType);
+        }
+
+        private void SetIcon(Vector3 pos, float rotation, BattleWheelSection.SectionType sectionType)
+        {
+            switch (sectionType)
+            {
+                case BattleWheelSection.SectionType.Attack:
+                    {
+                        if(icon_attack == null)
+                        {
+                            icon_attack = Instantiate(iconPrefab_attack, wheelTransform.transform);
+
+                        }
+
+                        icon_attack.transform.localPosition = pos;
+                        icon_attack.transform.localRotation = Quaternion.Euler(0, 0, rotation);
+                        break;
+                    }
+                case BattleWheelSection.SectionType.Defence:
+                    {
+                        if (icon_attack == null)
+                        {
+                            icon_defence = Instantiate(iconPrefab_defence, wheelTransform.transform);
+
+                        }
+
+                        icon_defence.transform.localPosition = pos;
+                        icon_defence.transform.localRotation = Quaternion.Euler(0, 0, rotation);
+                        break;
+                    }
+                case BattleWheelSection.SectionType.Survive:
+                    {
+                        if (icon_survival == null)
+                        {
+                            icon_survival = Instantiate(iconPrefab_survival, wheelTransform.transform);
+
+                        }
+
+                        icon_survival.transform.localPosition = pos;
+                        icon_survival.transform.localRotation = Quaternion.Euler(0, 0, rotation);
+                        break;
+                    }
+            }
         }
 
         void CreateNewSections()
@@ -97,7 +241,7 @@ namespace Assets.Scripts.Battle.BattleWheel
             }
         }
 
-        public void SetSectionAngles()
+        private void SetSectionAngles()
         {
             float powerSum = 0;
 
@@ -178,5 +322,18 @@ namespace Assets.Scripts.Battle.BattleWheel
                 this.section = section;
             }
         }
+
+        private Vector3 GetPositionAtAngle(float angleInDegrees, float distance)
+        {
+            // Convert angle to radians
+            float angleInRadians = angleInDegrees * Mathf.Deg2Rad;
+
+            // Calculate position using trigonometry
+            float x = Mathf.Cos(angleInRadians) * distance;
+            float y = Mathf.Sin(angleInRadians) * distance;
+
+            return new Vector3(x, y, 0);
+        }
+
     }
 }

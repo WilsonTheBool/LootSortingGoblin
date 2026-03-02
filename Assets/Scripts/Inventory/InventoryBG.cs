@@ -42,10 +42,14 @@ namespace Assets.Scripts.Inventory
             return;
         }
 
-        public override void OnTransfer(bool isFrom, Equipment equipment)
+        public override void AddEquipment(Equipment equipment)
         {
-            if(!isFrom && equipment != null)
-                Controller.AddToInventory(equipment);
+            Controller.AddToInventory(equipment);
+        }
+
+        public override void RemoveEquipment(Equipment equipment)
+        {
+            
         }
 
         public override void UpdateUI()

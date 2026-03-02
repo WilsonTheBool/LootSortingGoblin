@@ -15,8 +15,6 @@ namespace Assets.Scripts.Battle.BattleWheel
         public Color mainColor;
         public Color secondaryColor;
 
-        public GameObject iconPrefab;
-
         public float secondColorAngleOffset = 5f;
 
         MaterialPropertyBlock block;
@@ -54,9 +52,9 @@ namespace Assets.Scripts.Battle.BattleWheel
 
         private void Start()
         {
-            Create(0, 90, 0, true);
+            //Create(0, 90, 0, true);
         }
-
+        
         public void DestroyThis()
         {
             Destroy(this.gameObject);
@@ -66,7 +64,6 @@ namespace Assets.Scripts.Battle.BattleWheel
 
         public void Create(float startAngle, float fillAngle, int index, bool createInstant = false)
         {
-            startAngle += 90;
 
             if (createInstant)
             {

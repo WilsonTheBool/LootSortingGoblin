@@ -18,6 +18,8 @@ namespace Assets.Scripts
         [SerializeField]
         private DamageTypeData typeData;
 
+        public ItemHeap.OwnershipData_SO ownershipData_SO;
+
 
         public Color GetColor()
         {

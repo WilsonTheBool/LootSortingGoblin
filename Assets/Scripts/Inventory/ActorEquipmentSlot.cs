@@ -10,11 +10,11 @@ namespace Assets.Scripts.Inventory
         public ActorEquipmentWindow actorEquipmentWindow;
         public PlayerInventoryWindow playerInventoryWindow;
 
-        public Equipment.EquipmentPlacementType placementType;
+        public Equipment.EquipmentPlacementType[] placementTypes;
 
         public Image itemIcon;
+        public Image emptyIcon;
         public GameObject redOverlay;
-        public Sprite emptySprite;
 
         public override bool CanQuickTransfer(ItemPointerController controller)
         {
@@ -38,9 +38,28 @@ namespace Assets.Scripts.Inventory
             }
         }
 
+        public bool HasPlacement(Equipment.EquipmentPlacementType type) 
+        { 
+            foreach(var slot in placementTypes)
+            {
+                if(slot == type)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+
+        public override bool CanShareSlots()
+        {
+            return HasPlacement(Equipment.EquipmentPlacementType.Weapon_Both);
+        }
+
         public override ItemPointerController.PointerPutDownStartegy GetPointerStategy_OnPutDown(ItemPointerController controller)
         {
-            if(controller.item!= null && controller.item.placementType == this.placementType)
+            if(controller.item!= null && HasPlacement(controller.item.placementType))
             {
                 if(Equipment == null)
                 {
@@ -55,21 +74,7 @@ namespace Assets.Scripts.Inventory
             return ItemPointerController.PointerPutDownStartegy.Cancel;
         }
 
-        public override void OnTransfer(bool isFrom, Equipment equipment)
-        {
-            SetUITransparent(false);
-
-            if (isFrom)
-            {
-                RemoveEquipment(equipment);
-            }
-            else
-            {
-                AddEquipment(equipment);
-            }
-
-            //UpdateUI();
-        }
+        
 
         public override void SetUITransparent(bool isTransparent)
         {
@@ -96,10 +101,14 @@ namespace Assets.Scripts.Inventory
         {
             if(Equipment == null)
             {
-                itemIcon.sprite = emptySprite;
+                emptyIcon.gameObject.SetActive(true);
+                itemIcon.gameObject.SetActive(false);
+                //itemIcon.sprite = emptySprite;
             }
             else
             {
+                emptyIcon.gameObject.SetActive(false);
+                itemIcon.gameObject.SetActive(true);
                 itemIcon.sprite = Equipment.baseIcon;
             }
                 
@@ -122,7 +131,17 @@ namespace Assets.Scripts.Inventory
 
         public override void AddEquipment(Equipment equipment)
         {
-            actorEquipmentWindow.actor.AddEquipment(equipment);
+            if (!HasPlacement(equipment.placementType)) return;
+
+            if(equipment.placementType == Equipment.EquipmentPlacementType.Weapon_Both)
+            {
+                actorEquipmentWindow.actor.AddEquipmentUnique(equipment);
+            }
+            else
+            {
+                actorEquipmentWindow.actor.AddEquipment(equipment);
+            }
+                
             base.AddEquipment(equipment);
         }
     }

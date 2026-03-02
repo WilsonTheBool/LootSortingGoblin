@@ -12,4 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a8670f3c39604d7488e0a08f878fd281, type: 3}
   m_Name: Condition_Blood
   m_EditorClassIdentifier: Assembly-CSharp::Assets.Scripts.ModifierConditions.Condition_DamageType
+  isItemCondition: 0
+  isActorCondition: 0
+  isBattleCondition: 1
+  affectsSelfParty: 0
+  affectsOtherParty: 1
   damageType: {fileID: 11400000, guid: 27bf96ebcb7750147a8cc990a7d56ecf, type: 2}

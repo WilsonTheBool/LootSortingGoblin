@@ -1,5 +1,8 @@
-﻿using System.Collections;
+﻿using Assets.Scripts.ItemEventArgs;
+using Assets.Scripts.ItemHeap;
+using System.Collections;
 using UnityEngine;
+using static DamageTypeData;
 
 namespace Assets.Scripts
 {
@@ -7,10 +10,17 @@ namespace Assets.Scripts
     {
         public int baseArmor;
 
-        public override bool OnGetBaseDamage(EquipmentEventArgs args, out DamageData[] datas)
+        protected override void On_ItemCollection(ItemSelfArgsData args)
         {
-            datas = null;
-            return false;
+            args.AddChanger_Armor(new DamageChanger(this, baseArmor, DamageChanger.ChangeType.Add),
+                DamageArgsData.ChangerLayerType.item);
         }
+
+        public override void SetBaseStats(TierValuesCalculator.TierValuesData tierData)
+        {
+            baseArmor = tierData.value;
+        }
+
+        
     }
 }

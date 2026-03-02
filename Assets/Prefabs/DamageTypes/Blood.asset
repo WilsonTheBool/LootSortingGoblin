@@ -14,5 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DamageTypeData
   typeName: Bleed
   damageType: 2
-  icon: {fileID: 0}
-  textColor: {r: 1, g: 0.33490568, b: 0.33490568, a: 1}
+  icon: {fileID: 1438864975, guid: 9192d04c5a3484441b44c79c526e63b3, type: 3}
+  textColor: {r: 0.9254902, g: 0.3019608, b: 0.32156864, a: 1}
+  iconSpriteIndex: 3

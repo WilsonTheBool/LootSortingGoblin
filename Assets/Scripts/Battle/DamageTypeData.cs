@@ -11,6 +11,8 @@ public class DamageTypeData : ScriptableObject
 
     public Color textColor;
 
+    public int iconSpriteIndex;
+
     public enum DamageType
     {
         Physical,
@@ -20,5 +22,6 @@ public class DamageTypeData : ScriptableObject
         Holy,
         Fire,
         Ice,
+        Defence,
     }
 }

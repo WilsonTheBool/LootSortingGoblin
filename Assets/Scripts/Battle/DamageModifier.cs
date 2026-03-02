@@ -1,74 +1,147 @@
-﻿using System;
+﻿using Assets.Scripts.ItemEventArgs;
+using Assets.Scripts.ItemHeap;
+using Assets.Scripts.UI;
+using System;
 using System.Collections.Generic;
+using UnityEditor.PackageManager;
 using UnityEngine;
 
 namespace Assets.Scripts
 {
-    public class DamageModifier: MonoBehaviour
+    /// <summary>
+    /// Conditional modifier of item values. For immunities and weakneses
+    /// </summary>
+    public class DamageModifier: EquipmentEffect, IComparable<DamageModifier>, IEffectInfoProvider
     {
         [SerializeField]
-        public bool isPersonal = true;
+        public bool targetAlly = true;
 
-        public bool targetSelf = false;
+        public bool targetWholeParty = false;
 
         public float ammount;
 
-        public ModifierType modifierType;
+        public ModifierBehaviour modifierBehaviour;
 
-        public ModifierCondition modifierCondition;
+        public DamageChanger.ChangeType modifierType;
 
-        public void ChangeDamage(DamageData damage, BattleEventArgs battleArgs)
+
+
+        [TextArea]
+        public string tagString;
+
+        public override void SetBaseStats(TierValuesCalculator.TierValuesData tierData)
         {
-            //(For example enemy immunities should NOT affect its damage even of same type)
-            if ((!targetSelf && damage.IsPersonal()) || (targetSelf && !damage.IsPersonal()))
-            {
-                return;
-            }
-
-            if (modifierCondition != null )
-            {
-                if(modifierCondition.CanModify(damage, battleArgs))
-                {
-                    MakeChange(damage, battleArgs);
-                }
-            }
-            else
-            {
-                MakeChange(damage, battleArgs);
-            }
+            ammount = tierData.value / 100f;
         }
 
-        protected virtual void MakeChange(DamageData dataToChange, BattleEventArgs battleArgs)
+         
+
+        protected override void On_BattleCollection(BattleSelfArgsData args, ActorSelfArgs actorArgs, ItemSelfArgsData itemArgs)
         {
-            
 
-            if(modifierType == ModifierType.Add)
+            if (condition.CanModify_Battle(args, actorArgs, itemArgs, out var damages))
             {
-
-                    dataToChange.changedDamage += Mathf.RoundToInt(ammount);
-            }
-            else
-            {
-                if(modifierType == ModifierType.Multiply)
+                if (!targetWholeParty)
                 {
-                    if(!isPersonal)
-                        dataToChange.changedDamage += Mathf.RoundToInt(dataToChange.changedDamage *(ammount - 1));
-                    else
+                    //Self change (most common?)
+                    foreach(var item in actorArgs.itemArgs)
                     {
-                        if (dataToChange.source.isAlly)
+                        if (item.armor.baseDamage > 0)
+                            item.AddChanger_Armor(new DamageChanger(this, ammount, modifierType), DamageArgsData.ChangerLayerType.party);
+                    }
+                }
+                else
+                {
+                    if ((targetAlly && actorArgs.self.isAlly) ||
+                        (!targetAlly && !actorArgs.self.isAlly))
+                    {
+                        foreach(var actor in args.allyParty)
                         {
-                            dataToChange.changedDamage += Mathf.RoundToInt(((ammount - 1) * dataToChange.changedDamage) /
-                                battleArgs.battleData.enemyActors.Length);
+                            foreach (var item in actor.itemArgs)
+                            {
+                                if(item.armor.baseDamage > 0)
+                                    item.AddChanger_Armor(new DamageChanger(this, ammount, modifierType), DamageArgsData.ChangerLayerType.party);
+                            }
                         }
-                        else
+                    }
+                    else if(targetAlly && !actorArgs.self.isAlly ||
+                        (!targetAlly && actorArgs.self.isAlly))
+                    {
+                        foreach (var actor in args.enemyParty)
                         {
-                            dataToChange.changedDamage += Mathf.RoundToInt(((ammount - 1) * dataToChange.changedDamage) /
-                                battleArgs.battleData.allyActors.Length);
+                            foreach (var item in actor.itemArgs)
+                            {
+                                item.AddChanger_Armor(new DamageChanger(this, ammount, modifierType), DamageArgsData.ChangerLayerType.party);
+                            }
                         }
-                            
                     }
                 }
             }
+        }
+
+        public override void SetInfoText(InfoTextObject mainInfo, InfoTextObject subInfo)
+        {
+            InfoTextObject info;
+            if (!useMainInfoPanel)
+            {
+                info = subInfo;
+            }
+            else
+            {
+                info = mainInfo;
+            }
+
+            if (info.IsEmpty())
+            {
+                info.AddSection();
+            }
+           
+                InfoTagString infoTagString = new InfoTagString();
+
+                infoTagString.Add(tagString);
+
+                if (ammount <= 0)
+                {
+
+                    infoTagString.AddVariable(Mathf.RoundToInt(ammount * 100).ToString(), info.data.RedNegativeTextColor);
+                }
+                else
+                {
+                    infoTagString.AddVariable(Mathf.RoundToInt(ammount * 100).ToString(), info.data.BluePositiveTextColor);
+                }
+
+                
+            info.AddTextField(infoTagString.ToString());
+        }
+
+
+
+        public override bool OnBuffsCollection(ItemSelfArgsData itemArgs, out InfoTagString info, out bool isPositive)
+        {
+            if (ammount == 0) return base.OnBuffsCollection(itemArgs, out info, out isPositive);
+
+            info = new InfoTagString();
+
+            info.Add(tagString);
+            info.AddVariable(Mathf.RoundToInt(ammount * 100).ToString());
+
+            isPositive = ammount > 0;
+
+            
+            return true;
+        }
+
+        public int CompareTo(DamageModifier other)
+        {
+            return TierValuesCalculator.CompareTo(other.TierValuesCalculator);
+        }
+
+        public enum ModifierBehaviour
+        {
+            Other,
+            Immunities,
+            Weakness,
+            
         }
 
         public enum ModifierType

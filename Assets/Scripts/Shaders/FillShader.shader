@@ -20,6 +20,8 @@ Shader "Custom/FillShader"
             
         }
         
+        Cull Off
+
         Pass
         {
             HLSLPROGRAM

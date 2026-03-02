@@ -14,5 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DamageTypeData
   typeName: Physical
   damageType: 0
-  icon: {fileID: 0}
+  icon: {fileID: 310306576, guid: 9192d04c5a3484441b44c79c526e63b3, type: 3}
   textColor: {r: 0.9245283, g: 0.9245283, b: 0.9245283, a: 1}
+  iconSpriteIndex: 1
